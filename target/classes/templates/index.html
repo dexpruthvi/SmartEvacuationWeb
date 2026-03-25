@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Emergency Evacuation System</title>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div>
+        <h1>Smart Emergency Evacuation</h1>
+        <p class="sub">Paint the building, place Start/Exit, then compare BFS vs DFS vs A* (danger-aware).</p>
+      </div>
+      <div class="stats" id="stats"></div>
+    </header>
+
+    <section class="controls">
+      <div class="toolRow">
+        <div class="toolGroup">
+          <div class="label">Tool</div>
+          <div class="buttons">
+            <button data-tool="wall" class="btn">Wall</button>
+            <button data-tool="fire" class="btn">Fire</button>
+            <button data-tool="erase" class="btn">Erase</button>
+            <button data-tool="start" class="btn">Set Start</button>
+            <button data-tool="exit" class="btn">Set Exit</button>
+          </div>
+          <div class="microHint">
+            Sandbox editor. For a real game experience use <b>Mission Mode</b> below (editing is locked).
+          </div>
+        </div>
+
+        <div class="toolGroup">
+          <div class="label">A* Safety Tuning</div>
+          <div class="sliders">
+            <label>Fire cost <input id="fireCost" type="number" min="0" max="999" value="10"></label>
+            <label>Proximity dist <input id="proxDist" type="number" min="0" max="5" value="2"></label>
+            <label>Proximity base <input id="proxBase" type="number" min="0" max="99" value="3"></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolRow">
+        <div class="toolGroup">
+          <div class="label">Actions</div>
+          <div class="buttons">
+            <button id="runBfs" class="btn primary">Run BFS</button>
+            <button id="runDfs" class="btn primary">Run DFS</button>
+            <button id="runAstar" class="btn primary">Run A*</button>
+            <button id="runAll" class="btn">Run All</button>
+            <button id="reset" class="btn danger">Reset</button>
+          </div>
+        </div>
+
+        <div class="toolGroup">
+          <div class="label">Presets</div>
+          <div class="buttons">
+            <button id="presetDemo" class="btn">Demo Map</button>
+            <button id="presetMaze" class="btn">Maze Map</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolRow">
+        <div class="toolGroup">
+          <div class="label">Play Mode (Interactive Simulation)</div>
+          <div class="buttons">
+            <button id="togglePlayUi" class="btn">Enable Play Mode</button>
+            <button id="playStartPause" class="btn primary">Start</button>
+            <button id="playStep" class="btn">Step</button>
+            <button id="playReset" class="btn danger">Restart Player</button>
+          </div>
+          <div class="microHint">
+            Controls: <b>WASD</b> / <b>Arrow keys</b> to move, <b>Space</b> to pause/resume.
+            Autopilot: press <b>1</b> BFS, <b>2</b> DFS, <b>3</b> A*, <b>0</b> manual.
+          </div>
+        </div>
+
+        <div class="toolGroup">
+          <div class="label">Simulation</div>
+          <div class="sliders">
+            <label>Speed (ms/tick) <input id="tickMs" type="number" min="60" max="2000" value="220"></label>
+            <label>Fire spread % <input id="spreadPct" type="number" min="0" max="100" value="14"></label>
+            <label>Autopilot
+              <select id="autopilot">
+                <option value="MANUAL">Manual</option>
+                <option value="BFS">BFS</option>
+                <option value="DFS">DFS</option>
+                <option value="ASTAR">A*</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolRow">
+        <div class="toolGroup">
+          <div class="label">Mission Mode (Game Simulation)</div>
+          <div class="buttons">
+            <button id="missionToggle" class="btn">Enable Mission Mode</button>
+            <button id="missionPrev" class="btn">Prev</button>
+            <button id="missionNext" class="btn">Next</button>
+            <button id="missionStart" class="btn primary">Start Mission</button>
+          </div>
+          <div class="microHint" id="missionBrief">
+            Mission brief will appear here.
+          </div>
+        </div>
+
+        <div class="toolGroup">
+          <div class="label">Player</div>
+          <div class="sliders">
+            <label>Health <progress id="hpBar" max="100" value="100"></progress></label>
+            <label>Timer <span id="timer">—</span></label>
+            <label>Score <span id="score">—</span></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="main">
+      <div class="panel">
+        <div class="panelHeader">
+          <div class="title">Building Grid</div>
+          <div class="hint">Click & drag to paint</div>
+        </div>
+        <canvas id="grid" width="720" height="420"></canvas>
+        <div class="legend">
+          <span><b>P</b> Player</span>
+          <span><b>S</b> Start</span>
+          <span><b>E</b> Exit</span>
+          <span><b>#</b> Wall</span>
+          <span><b>F</b> Fire</span>
+          <span><b>*</b> Path</span>
+          <span><b>.</b> Free</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panelHeader">
+          <div class="title">Results</div>
+          <div class="hint">Compare behavior</div>
+        </div>
+        <div class="results">
+          <div class="card" id="cardBfs">
+            <div class="cardTitle">BFS</div>
+            <div class="cardBody" id="bfsOut">—</div>
+          </div>
+          <div class="card" id="cardDfs">
+            <div class="cardTitle">DFS</div>
+            <div class="cardBody" id="dfsOut">—</div>
+          </div>
+          <div class="card" id="cardAstar">
+            <div class="cardTitle">A*</div>
+            <div class="cardBody" id="astarOut">—</div>
+          </div>
+        </div>
+        <div class="note">
+          A* uses <code>f(n)=g(n)+h(n)</code>, <code>h</code> is Manhattan distance, and <code>g</code> includes extra cost for fire + proximity.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
+
