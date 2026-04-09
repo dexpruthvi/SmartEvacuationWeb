@@ -162,25 +162,27 @@
      - Result: ✅ SUCCESS - Java 25 and Maven 3.9.14 available
      - Notes: Maven latest from tool source resolved to 3.9.14.
    - **Deferred Work**: None
-   - **Commit**: Pending
+  - **Commit**: 33bbfdc - Step 1: Setup Environment - Compile: N/A
 
  - **Step 2: Setup Baseline**
-   - **Status**: 🔘 Not Started
+   - **Status**: ✅ Completed
    - **Changes Made**:
-     - None
+     - Executed baseline compile for main and test sources.
+     - Executed baseline full test run on Java 17.
+     - Captured baseline as successful with no discovered test reports.
    - **Review Code Changes**:
-     - Sufficiency: N/A
-     - Necessity: N/A
-       - Functional Behavior: N/A
-       - Security Controls: N/A
+     - Sufficiency: ✅ All required baseline checks completed
+     - Necessity: ✅ All changes necessary
+       - Functional Behavior: ✅ Preserved
+       - Security Controls: ✅ Preserved
    - **Verification**:
-     - Command: Not run yet
-     - JDK: Not run yet
-     - Build tool: Not run yet
-     - Result: Not run yet
-     - Notes: None
+     - Command: `/Users/pruthvisamane/.maven/maven-3.9.14/bin/mvn clean test-compile -q && /Users/pruthvisamane/.maven/maven-3.9.14/bin/mvn clean test -q`
+     - JDK: /opt/homebrew/Cellar/openjdk@17/17.0.16/libexec/openjdk.jdk/Contents/Home
+     - Build tool: /Users/pruthvisamane/.maven/maven-3.9.14/bin/mvn
+     - Result: ✅ SUCCESS - baseline compile/test commands completed
+     - Notes: No surefire reports were generated; baseline interpreted as 0/0 tests.
    - **Deferred Work**: None
-   - **Commit**: Not created yet
+   - **Commit**: Pending
 
  - **Step 3: Upgrade Build Configuration to Java 25 Stack**
    - **Status**: 🔘 Not Started
