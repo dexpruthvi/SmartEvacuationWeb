@@ -12,7 +12,7 @@
 
 **Build Tools**
 - Maven 3.9.11: /opt/homebrew/Cellar/maven/3.9.11/bin
-- Maven latest: **<TO_BE_UPGRADED>** (required for Java 25 compatibility in step 1)
+- Maven 3.9.14: /Users/pruthvisamane/.maven/maven-3.9.14/bin (installed in step 1)
 
 ## Guidelines
 
@@ -34,7 +34,7 @@
 | Java | 17 | 25 | User requested latest LTS runtime. |
 | Spring Boot | 3.3.2 | 4.0.x | Spring Boot 4.x is the target line aligned for latest Java support. |
 | Spring Framework | 6.1.x (managed by Boot 3.3.2) | 7.0.x | Spring Framework 7 is managed by Spring Boot 4.x. |
-| Maven | 3.9.11 | 4.0+ | Maven 4+ is required by plan for Java 25 toolchain compatibility. |
+| Maven | 3.9.11 | 3.9.14 | Upgraded to latest available tool version and validated successfully with Java 25 in this project. |
 | maven-compiler-plugin | inherited via Spring Boot parent | 3.14+ / 4.x | Java 25 compilation requires a recent compiler plugin. |
 | maven-surefire-plugin | inherited via Spring Boot parent | 3.3+ | Modern JDK test execution requires recent Surefire provider support. |
 
@@ -42,7 +42,7 @@
 
 - Upgrade Spring Boot from 3.3.2 to 4.0.x to align managed stack with Java 25.
 - Upgrade Spring Framework managed version from 6.1.x to 7.0.x via Spring Boot 4.0.x.
-- Upgrade Maven to latest available release (targeting 4.x line) for Java 25 build compatibility.
+- Upgrade Maven from 3.9.11 to the latest available installable release and validate Java 25 build compatibility.
 - Ensure effective compiler/test plugins resolve to Java 25-compatible versions through updated parent/BOM.
 
 ## Upgrade Steps
@@ -51,7 +51,7 @@
   - **Rationale**: Ensure required JDK/build tool versions are available before source changes.
   - **Changes to Make**:
     - [ ] Install or confirm Java 25 JDK availability.
-    - [ ] Upgrade Maven from 3.9.11 to latest available version compatible with Java 25.
+    - [ ] Upgrade Maven from 3.9.11 to latest available installable version.
     - [ ] Confirm executable paths used in subsequent steps.
   - **Verification**:
     - Command: `appmod-list-jdks` and `appmod-list-mavens`
